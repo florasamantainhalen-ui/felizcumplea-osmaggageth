@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para el amor de mi vida 💛💖</title>
+  
+  <style>
+    /* ============================================================
+       PALETA DE COLORES Y VARIABLES (Barbie + Minions)
+       ============================================================ */
+    :root {
+      --barbie-pink: #c94f7c;
+      --barbie-light: #f0a0bb;
+      --bg-pink-1: #f7ede8;
+      --bg-pink-2: #ecd7d8;
+      --bg-yellow-1: #f8f1dc;
+      --bg-yellow-2: #e7d69e;
+      --minion-yellow: #fce029;
+      --minion-dark: #d9bd00;
+      --overol-blue: #2e6bb0;
+      --overol-dark: #1d4a7d;
+      --purple-minion: #8c4fb3;
+      --text-dark: #4a154b;
+      --shadow-soft: 0 10px 26px rgba(224, 33, 138, 0.22);
+      --shadow-blue: 0 8px 20px rgba(46, 107, 176, 0.22);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Times New Roman', Times, serif;
+      color: var(--text-dark);
+      background: linear-gradient(145deg, var(--bg-pink-1) 0%, #f5e8eb 48%, var(--bg-yellow-1) 100%);
+      position: relative;
+    }
+
+    /* Capa de brillitos y confeti flotante sutil */
+    #sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px 2px rgba(255,255,255,0.95), 0 0 14px var(--barbie-light);
+      animation: twinkle 3s infinite ease-in-out;
+      opacity: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.25); opacity: 0.95; }
+    }
+
+    /* Canvas para lluvia de bananas, corazones y confeti */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Tipografías */
+    .font-barbie {
+      font-family: 'Times New Roman', Times, serif;
+      font-style: italic;
+      color: var(--barbie-pink);
+      text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(224, 33, 138, 0.25);
+      line-height: 1.15;
+    }
+
+    .font-hand {
+      font-family: 'Times New Roman', Times, serif;
+      line-height: 1.25;
+    }
+
+    /* Barra superior de controles */
+    .top-bar {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 45;
+      pointer-events: none;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .top-bar .group {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, var(--barbie-pink), var(--barbie-light));
+      color: #fff;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(224, 33, 138, 0.32);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:active { transform: scale(0.94); }
+    .pill-btn.blue {
+      background: linear-gradient(135deg, var(--overol-blue), #4384cf);
+      box-shadow: 0 4px 12px rgba(46, 107, 176, 0.32);
+    }
+    .pill-btn.yellow {
+      background: linear-gradient(135deg, var(--minion-yellow), #ffcb05);
+      color: var(--overol-dark);
+      box-shadow: 0 4px 12px rgba(217, 189, 0, 0.4);
+    }
+    .pill-btn.active {
+      outline: 3px solid var(--minion-yellow);
+    }
+
+    /* Barra de herramientas de edición */
+    #edit-toolbar {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--barbie-pink);
+      border-radius: 16px;
+      padding: 6px 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 44;
+      box-shadow: var(--shadow-soft);
+      max-width: 96vw;
+    }
+    body.editing #edit-toolbar { display: flex; }
+
+    /* Contenedor de diapositivas */
+    #deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 58px 14px 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px) scale(0.98);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+    .slide.prev { transform: translateX(-36px) scale(0.98); }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: auto 0;
+      padding-bottom: 10px;
+    }
+
+    .slide-tag {
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid var(--minion-yellow);
+      color: var(--overol-blue);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .slide-title {
+      font-size: clamp(2rem, 7vw, 3.6rem);
+      text-align: center;
+      margin: 0;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(1rem, 3.4vw, 1.3rem);
+      text-align: center;
+      margin: 0;
+      color: var(--overol-dark);
+      max-width: 720px;
+    }
+
+    /* Resaltado en modo edición */
+    body.editing [contenteditable="true"] {
+      outline: 2px dashed var(--barbie-pink);
+      outline-offset: 2px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: text;
+    }
+
+    /* Flechas y puntitos de navegación */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: rgba(224, 33, 138, 0.86);
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .nav-arrow.left { left: 6px; }
+    .nav-arrow.right { right: 6px; }
+    .nav-arrow:disabled { opacity: 0.28; cursor: default; }
+
+    .dots-bar {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #fff;
+      max-width: 94vw;
+      overflow-x: auto;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      border-radius: 50%;
+      background: rgba(224, 33, 138, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .dot.active {
+      background: var(--barbie-pink);
+      transform: scale(1.3);
+    }
+
+    /* Desfile de Minions en el borde inferior */
+    #minion-parade {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .walker {
+      position: absolute;
+      bottom: 0;
+      width: 34px;
+      height: 42px;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: march 24s linear infinite;
+    }
+    .walker svg {
+      width: 100%;
+      height: 100%;
+      animation: waddle 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes march {
+      0% { transform: translateX(-60px); }
+      100% { transform: translateX(calc(100vw + 60px)); }
+    }
+    @keyframes waddle {
+      from { transform: rotate(-7deg); }
+      to { transform: rotate(7deg) translateY(-2px); }
+    }
+
+    /* Minions interactivos que saltan */
+    .minion-toy {
+      display: inline-block;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 5px 8px rgba(46, 107, 176, 0.25));
+    }
+    .minion-toy.jumping {
+      animation: minionJump 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+    @keyframes minionJump {
+      0% { transform: translateY(0) scale(1); }
+      22% { transform: translateY(4px) scale(1.12, 0.88); }
+      52% { transform: translateY(-26px) scale(0.95, 1.08) rotate(6deg); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Globo de frase del Minion */
+    #minion-bubble {
+      position: fixed;
+      z-index: 90;
+      background: #fff;
+      border: 3px solid var(--barbie-pink);
+      color: var(--overol-dark);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -100%) scale(0.7);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #minion-bubble.show {
+      opacity: 1;
+      transform: translate(-50%, -130%) scale(1);
+    }
+
+    /* ============================================================
+       PORTADA: SOBRE CON SELLO DE BANANA
+       ============================================================ */
+    .envelope-wrap {
+      position: relative;
+      width: min(310px, 84vw);
+      height: 195px;
+      cursor: pointer;
+      perspective: 900px;
+      margin: 6px auto;
+    }
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #ff85c0, #ff5aa5);
+      border-radius: 16px;
+      border: 4px solid #fff;
+      box-shadow: 0 16px 32px rgba(224, 33, 138, 0.35);
+      overflow: hidden;
+    }
+    .envelope-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top right, transparent 49.4%, rgba(255,255,255,0.45) 50%, transparent 50.6%),
+        linear-gradient(to top left, transparent 49.4%, rgba(255,255,255,0.45) 50%, transparent 50.6%);
+    }
+    .envelope-flap {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 55%;
+      background: linear-gradient(180deg, var(--minion-yellow), #ffcb05);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+      z-index: 3;
+      border-top: 3px solid #fff;
+    }
+    .envelope-wrap.open .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-letter {
+      position: absolute;
+      left: 8%; right: 8%; bottom: 10%; height: 72%;
+      background: #fffdf5;
+      border-radius: 10px;
+      border: 2px dashed var(--barbie-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      z-index: 2;
+      transition: transform 0.8s ease 0.2s;
+    }
+    .envelope-wrap.open .envelope-letter { transform: translateY(-42px); }
+    .banana-seal {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -40%);
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff49c, var(--minion-yellow) 62%, #d4a800);
+      border: 4px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      z-index: 4;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      animation: pulseSeal 2s infinite ease-in-out;
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    @keyframes pulseSeal {
+      0%, 100% { transform: translate(-50%, -40%) scale(1); }
+      50% { transform: translate(-50%, -40%) scale(1.09); }
+    }
+    .envelope-wrap.open .banana-seal { opacity: 0; transform: translate(-50%, -40%) scale(0.2); pointer-events: none; }
+
+    /* ============================================================
+       HOJAS DE CARTA (MARCO GRANDE + MENSAJE)
+       ============================================================ */
+    .letter-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      align-items: center;
+    }
+    .letter-photo-frame {
+      position: relative;
+      background: #fff;
+      padding: 10px 10px 24px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-soft);
+      border: 3px solid var(--minion-yellow);
+      transform: rotate(-1.5deg);
+      cursor: zoom-in;
+      min-height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .letter-photo-frame img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .letter-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 3px solid #fff;
+      box-shadow: var(--shadow-blue);
+    }
+    .letter-heading {
+      font-size: 1.65rem;
+      color: var(--barbie-pink);
+      margin: 0 0 8px;
+    }
+    .letter-body {
+      font-size: 1.35rem;
+      margin: 0 0 12px;
+      color: var(--text-dark);
+    }
+    .letter-sign {
+      font-size: 1.3rem;
+      color: var(--overol-blue);
+      margin: 0;
+      text-align: right;
+    }
+
+    /* Botón de cargar archivo/enlace */
+    .media-btn {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: var(--overol-blue);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: 'Times New Roman', Times, serif;
+      cursor: pointer;
+      display: none;
+      z-index: 6;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    }
+    body.editing .media-btn,
+    .media-empty .media-btn { display: inline-flex; align-items: center; gap: 3px; }
+
+    .placeholder-media {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: var(--overol-blue);
+      gap: 4px;
+      min-height: 110px;
+      font-size: 0.95rem;
+    }
+
+    /* ============================================================
+       POLAROIDS (3 PÁGINAS, 5 CADA UNA)
+       ============================================================ */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    .polaroid {
+      position: relative;
+      background: #fff;
+      padding: 8px 8px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px rgba(74, 21, 75, 0.18);
+      border: 2px solid #ffe4f1;
+      transition: transform 0.25s ease;
+    }
+    .polaroid:nth-child(odd) { transform: rotate(-1.6deg); }
+    .polaroid:nth-child(even) { transform: rotate(1.6deg); }
+    .polaroid:hover { transform: scale(1.04) rotate(0); z-index: 5; }
+
+    .polaroid-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, var(--bg-pink-1), var(--bg-yellow-1));
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .polaroid-media img,
+    .polaroid-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Efectos desfasados */
+    .mode-fade .polaroid-media img,
+    .mode-fade .polaroid-media video,
+    .mode-fade .polaroid-media .placeholder-media {
+      animation: memoryFadeOut 10s infinite ease-in-out;
+    }
+    .mode-appear .polaroid-media img,
+    .mode-appear .polaroid-media video,
+    .mode-appear .polaroid-media .placeholder-media {
+      animation: memoryRevealIn 10s infinite ease-in-out;
+    }
+    .polaroid:nth-child(1) .polaroid-media * { animation-delay: 0s; }
+    .polaroid:nth-child(2) .polaroid-media * { animation-delay: 2s; }
+    .polaroid:nth-child(3) .polaroid-media * { animation-delay: 4s; }
+    .polaroid:nth-child(4) .polaroid-media * { animation-delay: 6s; }
+    .polaroid:nth-child(5) .polaroid-media * { animation-delay: 8s; }
+
+    @keyframes memoryFadeOut {
+      0%, 15% { filter: sepia(0%) blur(0px); opacity: 1; }
+      55%, 85% { filter: sepia(95%) blur(4.5px); opacity: 0.45; }
+      100% { filter: sepia(0%) blur(0px); opacity: 1; }
+    }
+    @keyframes memoryRevealIn {
+      0%, 15% { filter: sepia(95%) blur(5.5px); opacity: 0.35; }
+      55%, 85% { filter: sepia(0%) blur(0px); opacity: 1; }
+      100% { filter: sepia(95%) blur(5.5px); opacity: 0.35; }
+    }
+
+    .polaroid-caption {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 1.08rem;
+      color: var(--barbie-pink);
+      line-height: 1.15;
+    }
+    .type-badge {
+      position: absolute;
+      top: 5px; left: 5px;
+      background: rgba(224, 33, 138, 0.85);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    .delete-chip {
+      position: absolute;
+      top: -8px; right: -8px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #d91e5b;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      align-items: center; justify-content: center;
+      z-index: 8;
+    }
+    body.editing .delete-chip { display: flex; }
+
+    /* ============================================================
+       PELÍCULAS QUE PROTAGONIZAS (6 TARJETAS 3D)
+       ============================================================ */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+    .flip-card {
+      background: transparent;
+      height: 185px;
+      perspective: 1000px;
+      cursor: pointer;
+      position: relative;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%; height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      border: 3px solid #fff;
+      box-shadow: var(--shadow-soft);
+    }
+    .flip-front {
+      background: linear-gradient(155deg, var(--barbie-pink), #ff7eb9 62%, var(--minion-yellow) 135%);
+      color: #fff;
+    }
+    .flip-front h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    .flip-back {
+      background: #fffdf5;
+      color: var(--text-dark);
+      transform: rotateY(180deg);
+      border-color: var(--minion-yellow);
+      gap: 4px;
+    }
+    .flip-back .sub {
+      font-size: 0.92rem;
+      color: var(--barbie-pink);
+      font-weight: 700;
+      margin: 0;
+    }
+    .flip-back p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--overol-dark);
+      line-height: 1.18;
+    }
+
+    /* ============================================================
+       VALES DE REGALO
+       ============================================================ */
+    .vouchers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    .voucher {
+      position: relative;
+      background: linear-gradient(135deg, #fffdf5, #fff0b3);
+      border: 3px dashed var(--barbie-pink);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .voucher h3 { margin: 0 0 6px; color: var(--barbie-pink); font-size: 1.25rem; }
+    .voucher p { margin: 0; font-size: 1.05rem; color: var(--overol-dark); }
+    .stamp {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-16deg) scale(2);
+      border: 4px solid #c62828;
+      color: #c62828;
+      background: rgba(255, 250, 220, 0.9);
+      padding: 3px 12px;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.2s;
+    }
+    .voucher.redeemed .stamp { opacity: 1; transform: translate(-50%, -50%) rotate(-16deg) scale(1); }
+
+    /* ============================================================
+       FINAL Y VIDEO DE CUMPLEAÑOS
+       ============================================================ */
+    .banana-counter-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 3px solid var(--minion-yellow);
+      border-radius: var(--radius-lg);
+      padding: 12px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+    .banana-count {
+      font-size: 2.3rem;
+      color: var(--overol-blue);
+      line-height: 1;
+    }
+    .minion-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cinema-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      background: linear-gradient(180deg, var(--overol-blue), #103a63);
+      border: 5px solid var(--minion-yellow);
+      border-radius: 22px;
+      padding: 14px 12px 16px;
+      box-shadow: 0 16px 35px rgba(46, 107, 176, 0.38);
+      text-align: center;
+    }
+    .bunting { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
+    .flag {
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 18px solid var(--barbie-light);
+    }
+    .flag:nth-child(even) { border-top-color: var(--minion-yellow); }
+    .flag:nth-child(3n) { border-top-color: #7ee8fa; }
+    .cinema-banner {
+      background: var(--barbie-pink);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+      border: 2px solid #fff;
+    }
+    .screen-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .screen-frame video { width: 100%; height: 100%; object-fit: contain; }
+    .candles-row { display: flex; justify-content: center; gap: 16px; margin-top: 14px; }
+    .candle {
+      position: relative;
+      width: 12px; height: 34px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(45deg, var(--barbie-pink), var(--barbie-pink) 5px, #fff 5px, #fff 10px);
+    }
+    .flame {
+      position: absolute; top: -16px; left: 50%;
+      transform: translateX(-50%);
+      width: 11px; height: 16px;
+      background: radial-gradient(ellipse at bottom, #fff 0%, #ffdc00 48%, #ff6f00 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: flicker 0.35s infinite alternate;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .candles-row.blown .flame { opacity: 0; transform: translateX(-50%) scale(0.1); }
+    @keyframes flicker {
+      from { transform: translateX(-50%) rotate(-4deg); }
+      to { transform: translateX(-50%) scale(1.12) rotate(4deg); }
+    }
+
+    /* ============================================================
+       MODALES (Lightbox, Media URL/Archivo, Respaldo)
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(45, 10, 48, 0.78);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100;
+      padding: 14px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fffdf8;
+      border: 4px solid var(--barbie-pink);
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .modal-box input[type="text"],
+    .modal-box textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--overol-blue);
+      padding: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      margin: 6px 0;
+    }
+    .modal-box textarea { height: 95px; font-family: monospace; font-size: 12px; }
+    #lightbox-img { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 84px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--overol-blue);
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      text-align: center;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 720px) {
+      .letter-layout { grid-template-columns: 1fr; }
+      .movies-grid { grid-template-columns: repeat(2, 1fr); }
+      .flip-card { height: 175px; }
+      .polaroid-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-arrow { width: 32px; height: 32px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sparkle-layer"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="minion-bubble"></div>
+
+  <!-- Controles superiores -->
+  <div class="top-bar">
+    <div class="group">
+      <button id="btn-mute" class="pill-btn yellow">🔇 Música</button>
+      <button id="btn-edit" class="pill-btn">✎ Personalizar</button>
+    </div>
+    <div class="group">
+      <button id="btn-backup" class="pill-btn blue">Respaldo</button>
+      <button id="btn-export" class="pill-btn">💾 Fijar y descargar HTML</button>
+    </div>
+  </div>
+
+  <!-- Barra de herramientas del modo Personalizar -->
+  <div id="edit-toolbar">
+    <button class="pill-btn blue" onclick="moveCurrentSlide(-1)">⬅ Mover</button>
+    <button class="pill-btn blue" onclick="moveCurrentSlide(1)">Mover ➡</button>
+    <button class="pill-btn yellow" onclick="addNewSlide()">+ Página</button>
+    <button class="pill-btn" onclick="deleteCurrentSlide()">🗑 Quitar</button>
+    <button class="pill-btn yellow" onclick="openMediaModal('audio', 0)">🎵 Canción 1</button>
+    <button class="pill-btn yellow" onclick="openMediaModal('audio', 1)">🎵 Canción 2</button>
+  </div>
+
+  <button id="arrow-prev" class="nav-arrow left" aria-label="Anterior">‹</button>
+  <button id="arrow-next" class="nav-arrow right" aria-label="Siguiente">›</button>
+
+  <main id="deck"></main>
+  <div id="dots-bar" class="dots-bar"></div>
+  <div id="minion-parade"></div>
+
+  <!-- Modal Lightbox -->
+  <div id="lightbox-modal" class="modal-backdrop" onclick="closeModal('lightbox-modal')">
+    <div class="modal-box" style="max-width:740px;" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Carta ampliada" />
+      <div style="text-align:center; margin-top:10px;">
+        <button class="pill-btn" onclick="closeModal('lightbox-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Media (Pegar URL pública o subir archivo) -->
+  <div id="media-modal" class="modal-backdrop" onclick="closeModal('media-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 class="font-barbie" style="font-size:2rem; margin:0 0 6px;">Agregar foto, video o canción</h2>
+      <p id="media-kind-label" style="margin:0 0 10px; font-size:14px; color:var(--overol-dark);"></p>
+      <p style="margin:0 0 6px; font-size:14px;"><strong>Opción 1 (Recomendada para compartir):</strong> pega un enlace público directo (GitHub, Cloudinary, Catbox, etc.).</p>
+      <input id="media-url-input" type="text" placeholder="https://..." />
+      <button class="pill-btn blue" onclick="saveMediaUrl()">Guardar enlace</button>
+      <hr style="border:none; border-top:2px dashed #ffb6c1; margin:12px 0;">
+      <p style="margin:0 0 6px; font-size:14px;"><strong>Opción 2:</strong> sube un archivo desde tu dispositivo (se convierte a base64 para incrustarlo al descargar el HTML).</p>
+      <input id="media-file-input" type="file" accept="image/*,video/*,audio/*" />
+      <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;">
+        <button class="pill-btn" onclick="closeModal('media-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Respaldo JSON -->
+  <div id="backup-modal" class="modal-backdrop" onclick="closeModal('backup-modal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 class="font-barbie" style="font-size:2rem; margin:0 0 6px;">Respaldo de tu carta</h2>
+      <p style="margin:0 0 4px; font-size:14px;">Copia este texto para guardar tus cambios:</p>
+      <textarea id="backup-export" readonly></textarea>
+      <button class="pill-btn yellow" onclick="copyBackup()">📋 Copiar respaldo</button>
+      <hr style="border:none; border-top:2px dashed #ffb6c1; margin:12px 0;">
+      <p style="margin:0 0 4px; font-size:14px;">O pega un respaldo aquí para restaurarlo:</p>
+      <textarea id="backup-import" placeholder="Pega aquí el texto JSON..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="pill-btn blue" onclick="restoreBackup()">♻️ Restaurar</button>
+        <button class="pill-btn" onclick="closeModal('backup-modal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <audio id="audio-player" preload="auto"></audio>
+
+  <script id="state-script">
+    window.__INITIAL_STATE__ = null;
+  </script>
+
+  <script>
+    /* ============================================================
+       1. MINIONS EN SVG + FRASES EXACTAS
+       ============================================================ */
+    const MINION_PHRASES = [
+      '¡Bello!',
+      '¡Banaaanaaa!',
+      '¡Tulaliloo ti amo!',
+      '¡Eres el amor de mi vida!',
+      '¡Te quiero un montón!',
+      '¡Bee-do bee-do!'
+    ];
+
+    function minionSVG(type = 'one-eye', size = 62) {
+      const bodyColor = type === 'purple' ? '#8c4fb3' : '#fce029';
+      const bodyDark = type === 'purple' ? '#6a3290' : '#d9bd00';
+      const overalls = type === 'purple' ? '#3a224d' : '#2e6bb0';
+      const hair = type === 'purple'
+        ? `<path d="M22 16 L16 4 L28 14 L32 2 L38 14 L46 3 L42 18 Z" fill="#5e2487"/>`
+        : `<path d="M28 15 Q26 6 22 4 M32 14 Q32 5 32 2 M36 15 Q38 6 42 4" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+      const eyes = (type === 'two-eyes' || type === 'bow' || type === 'banana')
+        ? `<rect x="8" y="28" width="48" height="7" fill="#333"/>
+           <circle cx="24" cy="31" r="9.5" fill="#9ea7b0" stroke="#555" stroke-width="1.5"/>
+           <circle cx="24" cy="31" r="7" fill="#fff"/>
+           <circle cx="25" cy="31" r="3" fill="#5d3a1a"/>
+           <circle cx="40" cy="31" r="9.5" fill="#9ea7b0" stroke="#555" stroke-width="1.5"/>
+           <circle cx="40" cy="31" r="7" fill="#fff"/>
+           <circle cx="39" cy="31" r="3" fill="#5d3a1a"/>`
+        : `<rect x="8" y="28" width="48" height="7" fill="#333"/>
+           <circle cx="32" cy="31" r="11" fill="#9ea7b0" stroke="#555" stroke-width="1.5"/>
+           <circle cx="32" cy="31" r="8" fill="#fff"/>
+           <circle cx="32" cy="31" r="3.5" fill="${type === 'purple' ? '#4a0e4e' : '#5d3a1a'}"/>`;
+
+      let acc = '';
+      if (type === 'bow') {
+        acc = `<g transform="translate(32,12)"><ellipse cx="-8" cy="0" rx="8" ry="5" fill="#ff3e9d" transform="rotate(-15)"/><ellipse cx="8" cy="0" rx="8" ry="5" fill="#ff3e9d" transform="rotate(15)"/><circle cx="0" cy="0" r="4" fill="#e0218a"/></g>`;
+      } else if (type === 'flower') {
+        acc = `<g transform="translate(46,16)"><circle cx="0" cy="-5" r="4" fill="#ff69b4"/><circle cx="5" cy="-1" r="4" fill="#ff69b4"/><circle cx="3" cy="5" r="4" fill="#ff69b4"/><circle cx="-3" cy="5" r="4" fill="#ff69b4"/><circle cx="-5" cy="-1" r="4" fill="#ff69b4"/><circle cx="0" cy="0" r="3" fill="#fce029"/></g>`;
+      } else if (type === 'banana') {
+        acc = `<path d="M51 44 Q62 36 58 24 Q55 34 48 40 Z" fill="#ffe135" stroke="#b89800" stroke-width="1.5"/>`;
+      } else if (type === 'hat') {
+        acc = `<polygon points="20,14 32,-2 44,14" fill="#e0218a" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="-2" r="3" fill="#fce029"/>`;
+      }
+
+      const mouth = type === 'purple'
+        ? `<path d="M22 46 Q32 42 42 46 L40 50 L36 47 L32 51 L28 47 L24 50 Z" fill="#fff" stroke="#333" stroke-width="1"/>`
+        : `<path d="M24 46 Q32 52 40 46" stroke="#333" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+      return `<svg viewBox="0 0 64 82" width="${size}" height="${Math.round(size * 1.28)}" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 52 Q4 56 6 64" stroke="${bodyDark}" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M52 52 Q60 56 58 64" stroke="${bodyDark}" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <rect x="12" y="12" width="40" height="58" rx="20" fill="${bodyColor}" stroke="${bodyDark}" stroke-width="1.5"/>
+        ${hair}${eyes}${mouth}
+        <path d="M12 53 L52 53 L52 58 Q52 70 32 70 Q12 70 12 58 Z" fill="${overalls}"/>
+        <rect x="21" y="48" width="22" height="10" fill="${overalls}" rx="2"/>
+        <ellipse cx="25" cy="73" rx="6" ry="4" fill="#222"/>
+        <ellipse cx="39" cy="73" rx="6" ry="4" fill="#222"/>
+        ${acc}
+      </svg>`;
+    }
+
+    function showMinionBubble(x, y) {
+      const b = document.getElementById('minion-bubble');
+      const phrase = MINION_PHRASES[Math.floor(Math.random() * MINION_PHRASES.length)];
+      b.textContent = phrase;
+      b.style.left = Math.min(Math.max(x, 85), window.innerWidth - 85) + 'px';
+      b.style.top = Math.max(y, 80) + 'px';
+      b.classList.add('show');
+      clearTimeout(b._t);
+      b._t = setTimeout(() => b.classList.remove('show'), 1800);
+    }
+
+    function bindMinionJump(el) {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.classList.remove('jumping');
+        void el.offsetWidth;
+        el.classList.add('jumping');
+        state.bananas = (state.bananas || 0) + 1;
+        const c = document.getElementById('banana-count-val');
+        if (c) c.textContent = state.bananas;
+        saveState();
+        const x = e.clientX || window.innerWidth / 2;
+        const y = e.clientY || window.innerHeight / 2;
+        showMinionBubble(x, y);
+      });
+    }
+
+    /* ============================================================
+       2. ESTADO INICIAL CON TODOS TUS TEXTOS EXACTOS
+       ============================================================ */
+    const DEFAULT_STATE = {
+      bananas: 0,
+      envelopeOpened: false,
+      audioTracks: ['carta_media/Barbie as Rapunzel song.mp3', null],
+      slides: [
+        {
+          id: 'p1',
+          type: 'cover',
+          tag: '💛 Una carta con amor y bananas 💛',
+          title: 'Para el amor de mi vida',
+          subtitle: 'Toca el sobre para abrirlo 💌',
+          envelopeText: 'Para: mi Barbie favorita'
+        },
+        {
+          id: 'p2',
+          type: 'letter',
+          title: 'Mi carta para ti (1)',
+          subtitle: 'Y con mi letra, que no es lo mismo 👀',
+          heading: 'Para tu, para tu 💖',
+          message: 'Qué es esta vulnerabilidad y coqueteria de mi parte, ahh?',
+          signature: 'Con amor, Flogga 🍌',
+          photo: 'carta_media/IMG_2091.jpg'
+        },
+        {
+          id: 'p3',
+          type: 'letter',
+          title: 'Mi carta para ti (2)',
+          subtitle: 'Y con mi letra, que no es lo mismo 👀',
+          heading: 'La banana de mi papoi ajjaaj 💖',
+          message: 'Gracias por cada abrazo, cada risa y cada banana (platano mauro) compartida. Esta es solo una pequeña parte de todo lo que siento por ti.',
+          signature: 'Con amor, Flora 415🍌',
+          photo: 'carta_media/IMG_2092.jpg'
+        },
+        {
+          id: 'p4',
+          type: 'polaroid',
+          mode: 'fade',
+          title: 'Recuerdos que se desvanecen',
+          subtitle: 'Ojalá tuviéramos un camarógrafo que tomara fotos de nosotras desprevenidas en nuestras conversaciones',
+          items: [
+            { media: 'carta_media/primer recuerdo juntas.mp4', mediaType: 'video', caption: 'nuestro primer recuerdo' },
+            { media: 'carta_media/que coqueteriaaa.mp4', mediaType: 'video', caption: 'mira esa coqueteria' },
+            { media: 'carta_media/orgullosa de ti de nuevo.mp4', mediaType: 'video', caption: 'orgullosa de ti' },
+            { media: 'carta_media/esto representa cada conversacion en la 413.mp4', mediaType: 'video', caption: 'esto representa a cada conversacion en la 413' },
+            { media: 'carta_media/no está de más una siestica.jpg', mediaType: 'image', caption: 'no está de más una siestica' }
+          ]
+        },
+        {
+          id: 'p5',
+          type: 'polaroid',
+          mode: 'normal',
+          title: 'Nuestros mejores recuerdos capturados',
+          subtitle: 'Por ahora, estas reinan en mi memoria',
+          items: [
+            { media: 'carta_media/sopa de tomate de tomás.jpg', mediaType: 'image', caption: 'sopa de tomate de tomás' },
+            { media: 'carta_media/libreria publica privada.mp4', mediaType: 'video', caption: 'biblioteca publica privada' },
+            { media: 'carta_media/ahi va laa serpiente.mp4', mediaType: 'video', caption: 'ahi va la serpiente' },
+            { media: 'carta_media/ese día estaba triste y nos preparaste huevitos.mp4', mediaType: 'video', caption: 'ese día estaba triste y nos preparaste huevitos' },
+            { media: 'carta_media/nos reimos mucho ese dia.mp4', mediaType: 'video', caption: 'nos reimos mucho ese dia' }
+          ]
+        },
+        {
+          id: 'p6',
+          type: 'polaroid',
+          mode: 'appear',
+          title: 'Recuerdos que apenas empiezan',
+          subtitle: 'Y todavía nos faltan muchos más 💖',
+          items: [
+            { media: 'carta_media/que poetico.mp4', mediaType: 'video', caption: 'que poetico' },
+            { media: 'carta_media/mi cumpleaños.mp4', mediaType: 'video', caption: 'mi cumpleaños' },
+            { media: 'carta_media/tu primer maquillaje de epic.mp4', mediaType: 'video', caption: 'tu primer maquillaje de epic' },
+            { media: 'carta_media/andaaaa!.jpg', mediaType: 'image', caption: 'andaaaaa!' },
+            { media: 'carta_media/get your sparkle onnn.mp4', mediaType: 'video', caption: 'get your sparkle onnn' }
+          ]
+        },
+        {
+          id: 'p7',
+          type: 'movies',
+          title: 'Películas que protagonizas',
+          subtitle: 'Toca cada entrada para descubrir por qué eres el amor de mi vida',
+          items: [
+            { front: 'Múcura como Rapunzel', sub: 'multifascetica', back: 'no hace falta explicar, eres tu completamente jajaja, ahí yo sería la dragona' },
+            { front: 'Múcura en moda mágica en Bogotá', sub: 'siempre barbieando', back: 'recuerdo cuando te vestí basandome en esta película,' },
+            { front: 'Múcura en la princesa de la isla', sub: '', back: 'te veo en esta película y a tu amor por la fruta y el río' },
+            { front: 'Múcura y las 3 mosqueteras', sub: '3/3', back: 'Agradezco ser la hija de en medio de ti y valen jajaja' },
+            { front: 'Múcura y la magia de la amistad', sub: 'anikka', back: 'como el verbo to be, gracias por ser y estar, por tu amistad, por tu amor y tu esencia' },
+            { front: 'Múcura y las zapatillas mágicas', sub: 'esperanza danza', back: 'que tu pasión por danzar arda en tu corazón y nunca muera, y que podamos coreografear toda una vida juntas' }
+          ]
+        },
+        {
+          id: 'p8',
+          type: 'vouchers',
+          title: 'Vales de regalo',
+          subtitle: 'Toca un vale para canjearlo',
+          items: [
+            { title: '🍓 Una ensalada de frutas', desc: 'con mucho queso', redeemed: false },
+            { title: '🍿 Una maratón de Minions', desc: 'ver las peliculas y pintar ceramica de ellos', redeemed: false },
+            { title: '🧇 Una oblea de arequipe con fruta', desc: 'con nuestra proveedora de confianza', redeemed: false }
+          ]
+        },
+        {
+          id: 'p9',
+          type: 'final',
+          title: 'Eres el amor de mi vida',
+          message: '¡Te amo desde el mar hasta la luna y de regreso, y de regreso otra vez! Para tu para tu',
+          btnText: '¡Toca para celebrar!',
+          celebrateMsg: '¡Feliz regalo, amor de mi vida! 🎉'
+        },
+        {
+          id: 'p10',
+          type: 'cinema',
+          title: '¡Feliz cumpleaños!',
+          subtitle: 'Los Minions tienen un mensaje especial para ti 🎂',
+          banner: '🎬 Estreno especial, EXCLUSIVA de mi primer corto',
+          message: 'Que este año sea tan especial como tú. ¡Te quiero muchísimo!',
+          btnText: '🎉 ¡Soplar las velitas!',
+          video: 'carta_media/IMG_1781-con-sonido.mp4',
+          blown: false
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentSlide = 0;
+    let isEditing = false;
+
+    function loadState() {
+      if (window.__INITIAL_STATE__) return JSON.parse(JSON.stringify(window.__INITIAL_STATE__));
+      try {
+        const raw = localStorage.getItem('barbie_minions_carta_v2');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saved.envelopeOpened = false;
+          saved.slides = saved.slides || [];
+          fresh.slides.forEach((freshSlide, index) => {
+            const savedSlide = saved.slides.find(slide => slide.id === freshSlide.id);
+            if (!savedSlide) return;
+            if (freshSlide.photo) savedSlide.photo = freshSlide.photo;
+            if (freshSlide.video) savedSlide.video = freshSlide.video;
+            if (freshSlide.items && savedSlide.items) {
+              freshSlide.items.forEach((freshItem, itemIndex) => {
+                if (freshItem.media && (!savedSlide.items[itemIndex].media)) {
+                  savedSlide.items[itemIndex].media = freshItem.media;
+                  savedSlide.items[itemIndex].mediaType = freshItem.mediaType;
+                }
+              });
+            }
+          });
+          return saved;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('barbie_minions_carta_v2', JSON.stringify(state));
+        return true;
+      } catch (e) {
+        showToast('El archivo es demasiado grande para guardarlo aquí. Usa enlace público o descarga el HTML.');
+        return false;
+      }
+    }
+
+    /* ============================================================
+       3. RENDERIZADO
+       ============================================================ */
+    const deck = document.getElementById('deck');
+    const dotsBar = document.getElementById('dots-bar');
+
+    function renderDeck() {
+      deck.innerHTML = '';
+      dotsBar.innerHTML = '';
+      if (currentSlide >= state.slides.length) currentSlide = Math.max(0, state.slides.length - 1);
+
+      state.slides.forEach((s, idx) => {
+        const el = document.createElement('section');
+        el.className = 'slide' + (idx === currentSlide ? ' active' : '');
+        let html = '';
+
+        if (s.type === 'cover') {
+          html = `<div class="slide-inner">
+            <div class="slide-tag" data-edit="slides.${idx}.tag">${s.tag}</div>
+            <h1 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h1>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="minion-row">
+              <span class="minion-toy">${minionSVG('bow', 54)}</span>
+              <span class="minion-toy">${minionSVG('banana', 62)}</span>
+              <span class="minion-toy">${minionSVG('flower', 54)}</span>
+            </div>
+            <div class="envelope-wrap ${state.envelopeOpened ? 'open' : ''}" id="cover-envelope">
+              <div class="envelope-body">
+                <div class="envelope-letter">
+                  <span class="font-hand" style="font-size:1.45rem; color:var(--barbie-pink);" data-edit="slides.${idx}.envelopeText">${s.envelopeText}</span>
+                </div>
+                <div class="envelope-flap"></div>
+              </div>
+              <div class="banana-seal">🍌</div>
+            </div>
+          </div>`;
+        } else if (s.type === 'letter') {
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="letter-layout">
+              <div class="letter-photo-frame ${s.photo ? '' : 'media-empty'}" onclick="${s.photo ? `openLightbox(${idx})` : ''}">
+                ${s.photo
+                  ? `<img src="${s.photo}" alt="Carta escrita a mano" />`
+                  : `<div class="placeholder-media"><span style="font-size:2.2rem;">💌</span><span>Foto de tu carta escrita a mano</span></div>`}
+                <button class="media-btn" onclick="event.stopPropagation(); openMediaModal('letter', ${idx})">📷 Cargar</button>
+              </div>
+              <div class="letter-card">
+                <h3 class="letter-heading font-hand" data-edit="slides.${idx}.heading">${s.heading}</h3>
+                <p class="letter-body font-hand" data-edit="slides.${idx}.message">${s.message}</p>
+                <p class="letter-sign font-hand" data-edit="slides.${idx}.signature">${s.signature}</p>
+                <div style="margin-top:8px; text-align:left;">
+                  <span class="minion-toy">${minionSVG(idx % 2 === 0 ? 'bow' : 'one-eye', 44)}</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        } else if (s.type === 'polaroid') {
+          const cards = s.items.map((item, i) => `
+            <div class="polaroid">
+              <button class="delete-chip" onclick="removeItem(${idx}, ${i})">×</button>
+              <div class="polaroid-media ${item.media ? '' : 'media-empty'}">
+                <span class="type-badge">${item.mediaType === 'video' ? 'VIDEO' : 'FOTO'}</span>
+                ${item.media
+                  ? (item.mediaType === 'video'
+                      ? `<video src="${item.media}" controls playsinline></video>`
+                      : `<img src="${item.media}" alt="${item.caption}" />`)
+                  : `<div class="placeholder-media"><span style="font-size:1.8rem;">${item.mediaType === 'video' ? '🎬' : '📸'}</span><span>${item.mediaType === 'video' ? 'Video' : 'Foto'}</span></div>`}
+                <button class="media-btn" onclick="event.stopPropagation(); openMediaModal('polaroid', ${idx}, ${i})">📎 Cargar</button>
+              </div>
+              <div class="polaroid-caption font-hand" data-edit="slides.${idx}.items.${i}.caption">${item.caption}</div>
+            </div>`).join('');
+
+          const modeClass = s.mode === 'fade' ? 'mode-fade' : (s.mode === 'appear' ? 'mode-appear' : '');
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="polaroid-grid ${modeClass}">${cards}</div>
+            ${isEditing ? `<button class="pill-btn yellow" onclick="addPolaroid(${idx})">+ Agregar recuerdo</button>` : ''}
+            <span class="minion-toy">${minionSVG(s.mode === 'fade' ? 'purple' : (s.mode === 'appear' ? 'flower' : 'two-eyes'), 44)}</span>
+          </div>`;
+        } else if (s.type === 'movies') {
+          const cards = s.items.map((item, i) => `
+            <div class="flip-card" onclick="if(!isEditing) this.classList.toggle('flipped')">
+              <button class="delete-chip" onclick="event.stopPropagation(); removeItem(${idx}, ${i})">×</button>
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <h3 data-edit="slides.${idx}.items.${i}.front">${item.front}</h3>
+                </div>
+                <div class="flip-back">
+                  ${item.sub !== undefined ? `<p class="sub" data-edit="slides.${idx}.items.${i}.sub">${item.sub}</p>` : ''}
+                  <p class="font-hand" data-edit="slides.${idx}.items.${i}.back">${item.back}</p>
+                </div>
+              </div>
+            </div>`).join('');
+
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="movies-grid">${cards}</div>
+            ${isEditing ? `<button class="pill-btn yellow" onclick="addMovie(${idx})">+ Agregar película</button>` : ''}
+          </div>`;
+        } else if (s.type === 'vouchers') {
+          const cards = s.items.map((item, i) => `
+            <div class="voucher ${item.redeemed ? 'redeemed' : ''}" onclick="if(!isEditing) toggleVoucher(${idx}, ${i})">
+              <button class="delete-chip" onclick="event.stopPropagation(); removeItem(${idx}, ${i})">×</button>
+              <h3 data-edit="slides.${idx}.items.${i}.title">${item.title}</h3>
+              <p data-edit="slides.${idx}.items.${i}.desc">${item.desc}</p>
+              <div class="stamp">CANJEADO</div>
+            </div>`).join('');
+
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="vouchers-grid">${cards}</div>
+            ${isEditing ? `<button class="pill-btn yellow" onclick="addVoucher(${idx})">+ Agregar vale</button>` : ''}
+            <span class="minion-toy">${minionSVG('banana', 48)}</span>
+          </div>`;
+        } else if (s.type === 'final') {
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle font-hand" style="font-size:1.55rem;" data-edit="slides.${idx}.message">${s.message}</p>
+            <div class="minion-row">
+              <span class="minion-toy">${minionSVG('one-eye', 54)}</span>
+              <span class="minion-toy">${minionSVG('bow', 60)}</span>
+              <span class="minion-toy">${minionSVG('purple', 54)}</span>
+              <span class="minion-toy">${minionSVG('flower', 58)}</span>
+              <span class="minion-toy">${minionSVG('banana', 56)}</span>
+            </div>
+            <div class="banana-counter-box">
+              <div style="color:var(--barbie-pink); font-size:1.1rem;">Contador de bananas 🍌</div>
+              <div class="banana-count" id="banana-count-val">${state.bananas || 0}</div>
+            </div>
+            <button class="pill-btn" style="font-size:1.15rem; padding:11px 22px;" onclick="celebrateFinal(${idx})" data-edit="slides.${idx}.btnText">${s.btnText}</button>
+          </div>`;
+        } else if (s.type === 'cinema') {
+          html = `<div class="slide-inner">
+            <h2 class="font-barbie slide-title" data-edit="slides.${idx}.title">${s.title}</h2>
+            <p class="slide-subtitle" data-edit="slides.${idx}.subtitle">${s.subtitle}</p>
+            <div class="cinema-wrap">
+              <div class="bunting">
+                <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+                <div class="flag"></div><div class="flag"></div><div class="flag"></div>
+                <div class="flag"></div><div class="flag"></div>
+              </div>
+              <div class="cinema-banner" data-edit="slides.${idx}.banner">${s.banner}</div>
+              <div class="screen-frame ${s.video ? '' : 'media-empty'}">
+                ${s.video
+                  ? `<video src="${s.video}" controls playsinline muted="false" volume="1"></video>`
+                  : `<div class="placeholder-media" style="color:#fff;"><span style="font-size:2.4rem;">🎬</span><span>Sube o pega el enlace de tu video de cumpleaños</span></div>`}
+                <button class="media-btn" onclick="event.stopPropagation(); openMediaModal('video', ${idx})">🎬 Cargar video</button>
+              </div>
+              <div class="minion-row" style="margin-top:8px;">
+                <span class="minion-toy">${minionSVG('hat', 42)}</span>
+                <div class="candles-row ${s.blown ? 'blown' : ''}" id="candles-row">
+                  ${[1,2,3,4,5].map(() => `<div class="candle"><div class="flame"></div></div>`).join('')}
+                </div>
+                <span class="minion-toy">${minionSVG('hat', 42)}</span>
+              </div>
+              <p style="color:#fff; font-size:1.15rem; margin:10px 0;" data-edit="slides.${idx}.message">${s.message}</p>
+              <button class="pill-btn yellow" onclick="blowCandles(${idx})" data-edit="slides.${idx}.btnText">${s.btnText}</button>
+            </div>
+          </div>`;
+        }
+
+        el.innerHTML = html;
+        deck.appendChild(el);
+
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === currentSlide ? ' active' : '');
+        dot.onclick = () => goToSlide(idx);
+        dotsBar.appendChild(dot);
+      });
+
+      const env = document.getElementById('cover-envelope');
+      if (env) env.onclick = openEnvelopeHandler;
+
+      document.querySelectorAll('.minion-toy').forEach(bindMinionJump);
+      document.querySelectorAll('video').forEach(v => {
+        v.muted = false;
+        v.volume = 1;
+        v.addEventListener('playing', () => pauseMusicForVideo(true));
+        v.addEventListener('ended', () => pauseMusicForVideo(false));
+        v.addEventListener('pause', () => {
+          if (v.ended) pauseMusicForVideo(false);
+        });
+      });
+
+      applyEditableState();
+      updateArrows();
+    }
+
+    function openEnvelopeHandler(e) {
+      if (isEditing && e.target.hasAttribute('contenteditable')) return;
+      const env = document.getElementById('cover-envelope');
+      if (env) env.classList.add('open');
+      state.envelopeOpened = true;
+      saveState();
+      startMusicImmediate();
+
+    }
+
+    function toggleVoucher(sIdx, iIdx) {
+      state.slides[sIdx].items[iIdx].redeemed = !state.slides[sIdx].items[iIdx].redeemed;
+      saveState();
+      renderDeck();
+      if (state.slides[sIdx].items[iIdx].redeemed) {
+        showToast('¡Vale sellado como CANJEADO!');
+      }
+    }
+
+    function celebrateFinal(idx) {
+      state.bananas = (state.bananas || 0) + 1;
+      const c = document.getElementById('banana-count-val');
+      if (c) c.textContent = state.bananas;
+      saveState();
+
+      showToast(state.slides[idx].celebrateMsg || '¡Feliz regalo, amor de mi vida! 🎉');
+    }
+
+    function blowCandles(idx) {
+      state.slides[idx].blown = !state.slides[idx].blown;
+      saveState();
+      const row = document.getElementById('candles-row');
+      if (row) row.classList.toggle('blown', state.slides[idx].blown);
+      if (state.slides[idx].blown) {
+        spawnParticles(window.innerWidth / 2, window.innerHeight * 0.58, window.innerWidth < 600 ? 4 : 8, ['✦', '·', '✧']);
+      }
+    }
+
+    /* ============================================================
+       4. NAVEGACIÓN (Flechas, Puntitos y Swipe)
+       ============================================================ */
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= state.slides.length) return;
+      currentSlide = idx;
+      document.querySelectorAll('.slide').forEach((el, i) => {
+        el.classList.toggle('active', i === currentSlide);
+        el.classList.toggle('prev', i < currentSlide);
+      });
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      updateArrows();
+    }
+    function updateArrows() {
+      document.getElementById('arrow-prev').disabled = currentSlide === 0;
+      document.getElementById('arrow-next').disabled = currentSlide === state.slides.length - 1;
+    }
+    document.getElementById('arrow-prev').onclick = () => goToSlide(currentSlide - 1);
+    document.getElementById('arrow-next').onclick = () => goToSlide(currentSlide + 1);
+
+    let sx = 0;
+    deck.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; }, { passive: true });
+    deck.addEventListener('touchend', e => {
+      if (isEditing) return;
+      const dx = e.changedTouches[0].screenX - sx;
+      if (Math.abs(dx) > 55) goToSlide(currentSlide + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    /* ============================================================
+       5. MODO PERSONALIZAR
+       ============================================================ */
+    const btnEdit = document.getElementById('btn-edit');
+    btnEdit.onclick = () => {
+      isEditing = !isEditing;
+      document.body.classList.toggle('editing', isEditing);
+      btnEdit.classList.toggle('active', isEditing);
+      btnEdit.textContent = isEditing ? '✓ Listo' : '✎ Personalizar';
+      renderDeck();
+    };
+
+    function applyEditableState() {
+      document.querySelectorAll('[data-edit]').forEach(el => {
+        el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+        if (isEditing) {
+          el.oninput = () => {
+            setDeep(state, el.dataset.edit, el.innerText);
+            saveState();
+          };
+        }
+      });
+    }
+    function setDeep(obj, path, val) {
+      const p = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < p.length - 1; i++) cur = cur[p[i]];
+      cur[p[p.length - 1]] = val;
+    }
+
+    function moveCurrentSlide(dir) {
+      const t = currentSlide + dir;
+      if (t < 0 || t >= state.slides.length) return;
+      [state.slides[currentSlide], state.slides[t]] = [state.slides[t], state.slides[currentSlide]];
+      currentSlide = t; saveState(); renderDeck();
+    }
+    function addNewSlide() {
+      state.slides.push({ id: 'c-' + Date.now(), type: 'letter', title: 'Nueva página', subtitle: '', heading: 'Para ti', message: 'Escribe tu mensaje aquí.', signature: 'Con amor', photo: null });
+      currentSlide = state.slides.length - 1; saveState(); renderDeck();
+    }
+    function deleteCurrentSlide() {
+      if (state.slides.length <= 1) return;
+      state.slides.splice(currentSlide, 1); saveState(); renderDeck();
+    }
+    function addPolaroid(idx) { state.slides[idx].items.push({ media: null, mediaType: 'image', caption: 'nuevo recuerdo' }); saveState(); renderDeck(); }
+    function addMovie(idx) { state.slides[idx].items.push({ front: 'Nueva película', sub: '', back: 'Por qué eres increíble' }); saveState(); renderDeck(); }
+    function addVoucher(idx) { state.slides[idx].items.push({ title: 'Nuevo vale', desc: 'Descripción del vale', redeemed: false }); saveState(); renderDeck(); }
+    function removeItem(sIdx, iIdx) { state.slides[sIdx].items.splice(iIdx, 1); saveState(); renderDeck(); }
+
+    /* ============================================================
+       6. MODAL DE MEDIA (URL pública o archivo local base64)
+       ============================================================ */
+    let mediaTarget = null;
+    function openMediaModal(kind, idx, subIdx = null) {
+      mediaTarget = { kind, idx, subIdx };
+      document.getElementById('media-url-input').value = '';
+      document.getElementById('media-file-input').value = '';
+      const input = document.getElementById('media-file-input');
+      const label = document.getElementById('media-kind-label');
+      const kinds = { letter: 'Foto para la carta', polaroid: 'Foto o video para este recuerdo', video: 'Video principal', audio: 'Canción de fondo' };
+      label.textContent = kinds[kind] || 'Archivo multimedia';
+      input.accept = kind === 'audio' ? 'audio/*' : kind === 'video' ? 'video/*' : 'image/*,video/*';
+      document.getElementById('media-modal').classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function applyMediaValue(val, detectedType = null) {
+      if (!mediaTarget) return;
+      const { kind, idx, subIdx } = mediaTarget;
+      if (kind === 'letter') state.slides[idx].photo = val;
+      else if (kind === 'polaroid') {
+        state.slides[idx].items[subIdx].media = val;
+        if (detectedType) state.slides[idx].items[subIdx].mediaType = detectedType;
+      } else if (kind === 'video') state.slides[idx].video = val;
+      else if (kind === 'audio') state.audioTracks[idx] = val;
+      saveState();
+      renderDeck();
+      closeModal('media-modal');
+      showToast('Archivo/enlace guardado ✨');
+    }
+
+    function saveMediaUrl() {
+      const url = document.getElementById('media-url-input').value.trim();
+      if (!url) return;
+      const isVid = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(url);
+      applyMediaValue(url, isVid ? 'video' : null);
+    }
+
+    document.getElementById('media-file-input').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('Archivo muy grande. Conviene usar un video MP4 reducido o un enlace público.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const isVid = file.type.startsWith('video/');
+        applyMediaValue(reader.result, isVid ? 'video' : 'image');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    /* ============================================================
+       7. MÚSICA (2 canciones encadenadas + Web Audio API fallback)
+       ============================================================ */
+    const btnMute = document.getElementById('btn-mute');
+    const audioPlayer = document.getElementById('audio-player');
+    let isMuted = true, pausedByVideo = false, currentTrack = 0;
+
+    function startMusicImmediate() {
+      isMuted = false; pausedByVideo = false;
+      btnMute.textContent = '🔊 Música';
+      playTrack(0);
+    }
+
+    function playTrack(idx) {
+      stopMusic();
+      currentTrack = 0;
+      const src = state.audioTracks && state.audioTracks[0];
+      if (src) {
+        audioPlayer.src = src;
+        audioPlayer.loop = true;
+        audioPlayer.play().catch(() => {});
+      }
+    }
+
+    function stopMusic() {
+      audioPlayer.pause();
+    }
+    function pauseMusicForVideo(paused) {
+      pausedByVideo = paused;
+      if (paused) {
+        stopMusic();
+      } else if (!isMuted) {
+        playTrack(0);
+      }
+    }
+    btnMute.onclick = () => {
+      if (isMuted) startMusicImmediate();
+      else { isMuted = true; stopMusic(); btnMute.textContent = '🔇 Música'; }
+    };
+
+    /* ============================================================
+       8. LIGHTBOX, RESPALDO Y FIJAR HTML
+       ============================================================ */
+    function openLightbox(idx) {
+      const s = state.slides[idx];
+      if (!s || !s.photo) return;
+      document.getElementById('lightbox-img').src = s.photo;
+      document.getElementById('lightbox-modal').classList.add('open');
+    }
+    document.getElementById('btn-backup').onclick = () => {
+      document.getElementById('backup-export').value = JSON.stringify(state);
+      document.getElementById('backup-modal').classList.add('open');
+    };
+    function copyBackup() {
+      const ta = document.getElementById('backup-export');
+      ta.select(); document.execCommand('copy');
+      showToast('Respaldo copiado 📋');
+    }
+    function restoreBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backup-import').value);
+        if (parsed && Array.isArray(parsed.slides)) {
+          state = parsed; saveState(); renderDeck(); closeModal('backup-modal');
+          showToast('Respaldo restaurado ✨');
+        }
+      } catch (e) { showToast('JSON inválido'); }
+    }
+    document.getElementById('btn-export').onclick = () => {
+      const clone = document.documentElement.cloneNode(true);
+      const ss = clone.querySelector('#state-script');
+      if (ss) ss.textContent = `window.__INITIAL_STATE__ = ${JSON.stringify(state)};`;
+      const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'carta_barbie_minions_lista.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('¡HTML fijado y descargado! 💾');
+    };
+
+    /* ============================================================
+       9. EFECTOS: BRILLITOS, DESFILE Y CONFETI
+       ============================================================ */
+    function initSparkles() {
+      const layer = document.getElementById('sparkle-layer');
+      for (let i = 0; i < 24; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        sp.style.left = Math.random() * 100 + 'vw';
+        sp.style.top = Math.random() * 100 + 'vh';
+        sp.style.animationDelay = (Math.random() * 3) + 's';
+        layer.appendChild(sp);
+      }
+    }
+    function initParade() {
+      const parade = document.getElementById('minion-parade');
+      ['one-eye', 'bow', 'two-eyes', 'flower', 'purple', 'banana'].forEach((t, i) => {
+        const w = document.createElement('div');
+        w.className = 'walker minion-toy';
+        w.style.animationDelay = (i * -4) + 's';
+        w.innerHTML = minionSVG(t, 32);
+        bindMinionJump(w);
+        parade.appendChild(w);
+      });
+    }
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnParticles(x, y, count, emojis) {
+      const activeCount = particles.length;
+      if (activeCount > 80) particles.splice(0, activeCount - 80);
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -4 - Math.random() * 7,
+          g: 0.24,
+          life: 1,
+          size: 16 + Math.random() * 14,
+          char: emojis[Math.floor(Math.random() * emojis.length)]
+        });
+      }
+    }
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= 0.013;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.font = `${p.size}px serif`;
+        ctx.fillText(p.char, p.x, p.y);
+        ctx.restore();
+      });
+      requestAnimationFrame(animateFX);
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    window.onload = () => {
+      state.envelopeOpened = false;
+      isMuted = true;
+      stopMusic();
+      initSparkles();
+      initParade();
+      renderDeck();
+    };
+  </script>
+</body>
+</html>
